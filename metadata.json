@@ -1,0 +1,6 @@
+{
+  "name": "Olympus Data Systems: Enterprise Intelligence",
+  "description": "A production-grade Medallion Architecture (Bronze-Silver-Gold) analytics platform. Integrates Olist E-Commerce datasets with synthetic logistics and web traffic streams to simulate a global commerce ecosystem at scale.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}

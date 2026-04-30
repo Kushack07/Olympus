@@ -1,0 +1,35 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  
+  --color-olympus-gold: #C5A02E;
+  --color-olympus-blue: #0EA5E9;
+  --color-olympus-void: #020617;
+  --color-olympus-surface: #0F172A;
+  --color-olympus-border: #1E293B;
+  
+  --bg-olympus-gradient: radial-gradient(circle at top right, #0F172A, #020617);
+}
+
+@layer base {
+  body {
+    @apply bg-olympus-void text-slate-300 antialiased font-sans selection:bg-olympus-gold selection:text-olympus-void;
+  }
+}
+
+/* Professional thin scrollbars for dark theme */
+::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+
+::-webkit-scrollbar-track {
+  @apply bg-olympus-void;
+}
+
+::-webkit-scrollbar-thumb {
+  @apply bg-slate-800 rounded-full hover:bg-slate-700;
+}
