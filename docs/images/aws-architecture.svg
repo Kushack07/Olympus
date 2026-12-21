@@ -1,0 +1,165 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1120" viewBox="0 0 1800 1120" role="img" aria-labelledby="title description">
+  <title id="title">Proposed AWS architecture for Project Olympus</title>
+  <desc id="description">An AWS Cloud and customer account boundary show a web dashboard served by Route 53, CloudFront, and S3; Cognito authentication and an API Gateway Lambda layer; an S3, Step Functions, Glue, and Redshift analytics pipeline; and CloudWatch observability. This is a proposed design, not a deployed environment.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto" markerUnits="strokeWidth">
+      <path d="M1 1 L11 6 L1 11" fill="none" stroke="#263746" stroke-width="2"/>
+    </marker>
+    <style>
+      text { font-family: Arial, Helvetica, sans-serif; fill: #263746; }
+      .outer { fill: #fff; stroke: #263746; stroke-width: 4; }
+      .account { fill: #fff; stroke: #263746; stroke-width: 3; }
+      .vpc { fill: none; stroke: #44755c; stroke-width: 2; stroke-dasharray: 10 6; }
+      .node { fill: #fff; stroke: #526579; stroke-width: 2; }
+      .line { fill: none; stroke: #263746; stroke-width: 3; marker-end: url(#arrow); }
+      .dashed { fill: none; stroke: #66788a; stroke-width: 2; stroke-dasharray: 8 7; }
+      .small { font-size: 19px; }
+      .label { font-size: 23px; font-weight: 600; }
+      .step { fill: #263746; }
+      .step-text { fill: white; font-size: 20px; font-weight: bold; text-anchor: middle; dominant-baseline: middle; }
+    </style>
+  </defs>
+
+  <rect x="28" y="28" width="1744" height="1064" rx="4" class="outer"/>
+  <rect x="28" y="28" width="74" height="66" fill="#263746"/>
+  <text x="65" y="72" fill="white" font-size="24" font-weight="bold" text-anchor="middle">aws</text>
+  <text x="130" y="74" font-size="32" font-weight="600">AWS Cloud</text>
+  <text x="1640" y="72" font-size="16" fill="#66788a">PROPOSED DESIGN</text>
+
+  <rect x="82" y="158" width="1635" height="882" rx="4" class="account"/>
+  <rect x="82" y="158" width="68" height="58" fill="#263746"/>
+  <path d="M101 191c-8 0-10-12-2-16 4-10 18-8 20 1 8-4 16 5 11 12-1 2-4 3-7 3z" fill="none" stroke="white" stroke-width="2"/>
+  <text x="172" y="198" font-size="29" font-weight="600">Customer AWS Account</text>
+  <text x="1390" y="196" font-size="18" fill="#66788a">us-east-1 (example)</text>
+  <rect x="770" y="420" width="575" height="180" rx="10" class="vpc"/>
+  <text x="785" y="442" font-size="15" fill="#44755c">VPC — private compute and data access</text>
+
+  <!-- User and frontend -->
+  <circle cx="142" cy="292" r="32" fill="#263746"/>
+  <text x="142" y="292" class="step-text">U</text>
+  <text x="99" y="347" class="small">Dashboard user</text>
+
+  <g>
+    <rect x="245" y="248" width="190" height="112" rx="7" class="node"/>
+    <rect x="245" y="248" width="12" height="112" fill="#8c4fff"/>
+    <text x="340" y="290" text-anchor="middle" class="label">Route 53</text>
+    <text x="340" y="324" text-anchor="middle" class="small">DNS</text>
+  </g>
+  <g>
+    <rect x="510" y="248" width="205" height="112" rx="7" class="node"/>
+    <rect x="510" y="248" width="12" height="112" fill="#8c4fff"/>
+    <text x="612" y="290" text-anchor="middle" class="label">CloudFront</text>
+    <text x="612" y="324" text-anchor="middle" class="small">CDN + TLS</text>
+  </g>
+  <g>
+    <rect x="790" y="248" width="205" height="112" rx="7" class="node"/>
+    <rect x="790" y="248" width="12" height="112" fill="#3f8624"/>
+    <text x="892" y="290" text-anchor="middle" class="label">Amazon S3</text>
+    <text x="892" y="324" text-anchor="middle" class="small">Static UI origin</text>
+  </g>
+  <circle cx="214" cy="229" r="19" class="step"/><text x="214" y="229" class="step-text">1</text>
+  <circle cx="476" cy="229" r="19" class="step"/><text x="476" y="229" class="step-text">2</text>
+  <path d="M175 292 H238" class="line"/>
+  <path d="M435 304 H502" class="line"/>
+  <path d="M715 304 H782" class="line"/>
+
+  <!-- Identity and API -->
+  <g>
+    <rect x="245" y="450" width="190" height="112" rx="7" class="node"/>
+    <rect x="245" y="450" width="12" height="112" fill="#dd344c"/>
+    <text x="340" y="492" text-anchor="middle" class="label">Amazon</text>
+    <text x="340" y="520" text-anchor="middle" class="label">Cognito</text>
+    <text x="340" y="546" text-anchor="middle" class="small">Sign-in / tokens</text>
+  </g>
+  <g>
+    <rect x="510" y="450" width="205" height="112" rx="7" class="node"/>
+    <rect x="510" y="450" width="12" height="112" fill="#e7157b"/>
+    <text x="612" y="492" text-anchor="middle" class="label">API Gateway</text>
+    <text x="612" y="526" text-anchor="middle" class="small">Authenticated API</text>
+  </g>
+  <g>
+    <rect x="790" y="450" width="205" height="112" rx="7" class="node"/>
+    <rect x="790" y="450" width="12" height="112" fill="#ed7100"/>
+    <text x="892" y="492" text-anchor="middle" class="label">AWS Lambda</text>
+    <text x="892" y="526" text-anchor="middle" class="small">API handlers</text>
+  </g>
+  <g>
+    <rect x="1080" y="450" width="245" height="112" rx="7" class="node"/>
+    <rect x="1080" y="450" width="12" height="112" fill="#1b659d"/>
+    <text x="1202" y="492" text-anchor="middle" class="label">Redshift Serverless</text>
+    <text x="1202" y="526" text-anchor="middle" class="small">Star schema / analytics</text>
+  </g>
+  <circle cx="476" cy="430" r="19" class="step"/><text x="476" y="430" class="step-text">3</text>
+  <circle cx="756" cy="430" r="19" class="step"/><text x="756" y="430" class="step-text">4</text>
+  <circle cx="1038" cy="430" r="19" class="step"/><text x="1038" y="430" class="step-text">5</text>
+  <path d="M892 360 V410 Q892 430 872 430 H620 V442" class="line"/>
+  <path d="M435 505 H502" class="line"/>
+  <path d="M715 505 H782" class="line"/>
+  <path d="M995 505 H1072" class="line"/>
+  <text x="906" y="398" class="small">dashboard requests</text>
+
+  <!-- Data pipeline -->
+  <text x="118" y="640" font-size="22" font-weight="600">Analytics data pipeline</text>
+  <text x="118" y="671" class="small">Order, traffic, and warehouse exports</text>
+  <path d="M178 702 v75" class="dashed"/>
+  <g>
+    <rect x="245" y="716" width="190" height="112" rx="7" class="node"/>
+    <rect x="245" y="716" width="12" height="112" fill="#3f8624"/>
+    <text x="340" y="758" text-anchor="middle" class="label">Amazon S3</text>
+    <text x="340" y="792" text-anchor="middle" class="small">Raw / Bronze</text>
+  </g>
+  <g>
+    <rect x="510" y="716" width="205" height="112" rx="7" class="node"/>
+    <rect x="510" y="716" width="12" height="112" fill="#e7157b"/>
+    <text x="612" y="758" text-anchor="middle" class="label">Step Functions</text>
+    <text x="612" y="792" text-anchor="middle" class="small">Pipeline workflow</text>
+  </g>
+  <g>
+    <rect x="790" y="716" width="205" height="112" rx="7" class="node"/>
+    <rect x="790" y="716" width="12" height="112" fill="#e7157b"/>
+    <text x="892" y="758" text-anchor="middle" class="label">AWS Glue</text>
+    <text x="892" y="792" text-anchor="middle" class="small">Catalog + transform</text>
+  </g>
+  <g>
+    <rect x="1080" y="716" width="205" height="112" rx="7" class="node"/>
+    <rect x="1080" y="716" width="12" height="112" fill="#3f8624"/>
+    <text x="1182" y="758" text-anchor="middle" class="label">Amazon S3</text>
+    <text x="1182" y="792" text-anchor="middle" class="small">Silver / Gold</text>
+  </g>
+  <circle cx="476" cy="696" r="19" class="step"/><text x="476" y="696" class="step-text">6</text>
+  <circle cx="756" cy="696" r="19" class="step"/><text x="756" y="696" class="step-text">7</text>
+  <circle cx="1038" cy="696" r="19" class="step"/><text x="1038" y="696" class="step-text">8</text>
+  <path d="M435 772 H502" class="line"/>
+  <path d="M715 772 H782" class="line"/>
+  <path d="M995 772 H1072" class="line"/>
+  <path d="M1182 716 V570" class="line"/>
+  <text x="1202" y="635" class="small">curated load</text>
+
+  <!-- Cross-cutting -->
+  <g>
+    <rect x="1390" y="290" width="255" height="130" rx="7" class="node"/>
+    <rect x="1390" y="290" width="12" height="130" fill="#d86613"/>
+    <text x="1517" y="335" text-anchor="middle" class="label">CloudWatch</text>
+    <text x="1517" y="369" text-anchor="middle" class="small">Logs, metrics, alarms</text>
+    <text x="1517" y="398" text-anchor="middle" class="small">API + pipeline health</text>
+  </g>
+  <g>
+    <rect x="1390" y="520" width="255" height="130" rx="7" class="node"/>
+    <rect x="1390" y="520" width="12" height="130" fill="#263746"/>
+    <text x="1517" y="565" text-anchor="middle" class="label">IAM + KMS</text>
+    <text x="1517" y="599" text-anchor="middle" class="small">Least privilege + encryption</text>
+    <text x="1517" y="628" text-anchor="middle" class="small">Cross-cutting controls</text>
+  </g>
+  <g>
+    <rect x="1390" y="750" width="255" height="112" rx="7" class="node"/>
+    <rect x="1390" y="750" width="12" height="112" fill="#ed7100"/>
+    <text x="1517" y="792" text-anchor="middle" class="label">CloudFormation</text>
+    <text x="1517" y="826" text-anchor="middle" class="small">Infrastructure as code</text>
+  </g>
+  <path d="M1325 505 H1368 V354 H1382" class="dashed"/>
+  <path d="M1285 772 H1358 V390 H1382" class="dashed"/>
+
+  <rect x="105" y="920" width="1575" height="68" rx="6" fill="#f3f5f7" stroke="#c3cbd3"/>
+  <text x="135" y="961" font-size="19" font-weight="600">Design note:</text>
+  <text x="270" y="961" font-size="18">Reference architecture only — AWS resources, API, ETL, and deployment automation are not yet implemented.</text>
+</svg>
