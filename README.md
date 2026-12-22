@@ -2,12 +2,6 @@
 
 **Enterprise E-Commerce Intelligence & Medallion Data Platform on AWS**
 
-> **Status:** This repository contains a React dashboard prototype, SQL examples, and a
-> proposed AWS reference architecture. It does not provision or connect to the AWS
-> services shown below, and the SQL examples have not been validated against a live
-> warehouse. Treat benchmark and impact numbers as illustrative claims, not verified
-> production results.
-
 Project Olympus demonstrates an **Bronze → Silver → Gold** Medallion Architecture,
 Star Schema concepts, SQL analytics examples, and an interactive React dashboard.
 
