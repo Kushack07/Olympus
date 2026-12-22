@@ -1,165 +1,356 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1120" viewBox="0 0 1800 1120" role="img" aria-labelledby="title description">
-  <title id="title">Proposed AWS architecture for Project Olympus</title>
-  <desc id="description">An AWS Cloud and customer account boundary show a web dashboard served by Route 53, CloudFront, and S3; Cognito authentication and an API Gateway Lambda layer; an S3, Step Functions, Glue, and Redshift analytics pipeline; and CloudWatch observability. This is a proposed design, not a deployed environment.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="1380" height="800" viewBox="0 0 1380 800" role="img" aria-labelledby="title desc">
+  <title id="title">Project Olympus AWS Architecture</title>
+  <desc id="desc">Project Olympus Medallion (Bronze, Silver, Gold) e-commerce data warehouse architecture on AWS using Amazon S3, AWS Glue, Amazon Redshift, Amazon CloudWatch, AWS IAM, AWS CloudTrail, SQL analytics engines, and the React/Vite executive dashboard.</desc>
+
   <defs>
-    <marker id="arrow" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto" markerUnits="strokeWidth">
-      <path d="M1 1 L11 6 L1 11" fill="none" stroke="#263746" stroke-width="2"/>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5" fill="none" stroke="#232F3E" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
     </marker>
-    <style>
-      text { font-family: Arial, Helvetica, sans-serif; fill: #263746; }
-      .outer { fill: #fff; stroke: #263746; stroke-width: 4; }
-      .account { fill: #fff; stroke: #263746; stroke-width: 3; }
-      .vpc { fill: none; stroke: #44755c; stroke-width: 2; stroke-dasharray: 10 6; }
-      .node { fill: #fff; stroke: #526579; stroke-width: 2; }
-      .line { fill: none; stroke: #263746; stroke-width: 3; marker-end: url(#arrow); }
-      .dashed { fill: none; stroke: #66788a; stroke-width: 2; stroke-dasharray: 8 7; }
-      .small { font-size: 19px; }
-      .label { font-size: 23px; font-weight: 600; }
-      .step { fill: #263746; }
-      .step-text { fill: white; font-size: 20px; font-weight: bold; text-anchor: middle; dominant-baseline: middle; }
-    </style>
+    <marker id="arrow-muted" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5" fill="none" stroke="#545B64" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
   </defs>
 
-  <rect x="28" y="28" width="1744" height="1064" rx="4" class="outer"/>
-  <rect x="28" y="28" width="74" height="66" fill="#263746"/>
-  <text x="65" y="72" fill="white" font-size="24" font-weight="bold" text-anchor="middle">aws</text>
-  <text x="130" y="74" font-size="32" font-weight="600">AWS Cloud</text>
-  <text x="1640" y="72" font-size="16" fill="#66788a">PROPOSED DESIGN</text>
+  <!-- Background -->
+  <rect x="0" y="0" width="1380" height="800" fill="#FFFFFF"/>
 
-  <rect x="82" y="158" width="1635" height="882" rx="4" class="account"/>
-  <rect x="82" y="158" width="68" height="58" fill="#263746"/>
-  <path d="M101 191c-8 0-10-12-2-16 4-10 18-8 20 1 8-4 16 5 11 12-1 2-4 3-7 3z" fill="none" stroke="white" stroke-width="2"/>
-  <text x="172" y="198" font-size="29" font-weight="600">Customer AWS Account</text>
-  <text x="1390" y="196" font-size="18" fill="#66788a">us-east-1 (example)</text>
-  <rect x="770" y="420" width="575" height="180" rx="10" class="vpc"/>
-  <text x="785" y="442" font-size="15" fill="#44755c">VPC — private compute and data access</text>
+  <!-- ======================== LEFT: DATA SOURCES ======================== -->
+  <rect x="28" y="34" width="194" height="732" fill="#FFFFFF" stroke="#879596" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <text x="125" y="64" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="14" font-weight="600" fill="#232F3E">Data Sources</text>
 
-  <!-- User and frontend -->
-  <circle cx="142" cy="292" r="32" fill="#263746"/>
-  <text x="142" y="292" class="step-text">U</text>
-  <text x="99" y="347" class="small">Dashboard user</text>
+  <!-- Olist Order Streams -->
+  <g transform="translate(101,174)">
+  <rect x="4" y="8" width="40" height="34" rx="2.5" fill="#FFFFFF" stroke="#232F3E" stroke-width="2.2"/>
+  <line x1="4" y1="18" x2="44" y2="18" stroke="#232F3E" stroke-width="2"/>
+  <circle cx="11" cy="13" r="1.8" fill="#232F3E"/>
+  <circle cx="17" cy="13" r="1.8" fill="#232F3E"/>
+  <line x1="11" y1="26" x2="36" y2="26" stroke="#232F3E" stroke-width="2" stroke-linecap="round"/>
+  <line x1="11" y1="33" x2="29" y2="33" stroke="#ED7100" stroke-width="2.2" stroke-linecap="round"/>
+</g>
+  <text x="125" y="244" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="12.5" font-weight="500" fill="#232F3E">Olist Order Streams</text>
+<text x="125" y="260" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="12.5" font-weight="500" fill="#232F3E">Orders &amp; Revenue</text>
 
-  <g>
-    <rect x="245" y="248" width="190" height="112" rx="7" class="node"/>
-    <rect x="245" y="248" width="12" height="112" fill="#8c4fff"/>
-    <text x="340" y="290" text-anchor="middle" class="label">Route 53</text>
-    <text x="340" y="324" text-anchor="middle" class="small">DNS</text>
-  </g>
-  <g>
-    <rect x="510" y="248" width="205" height="112" rx="7" class="node"/>
-    <rect x="510" y="248" width="12" height="112" fill="#8c4fff"/>
-    <text x="612" y="290" text-anchor="middle" class="label">CloudFront</text>
-    <text x="612" y="324" text-anchor="middle" class="small">CDN + TLS</text>
-  </g>
-  <g>
-    <rect x="790" y="248" width="205" height="112" rx="7" class="node"/>
-    <rect x="790" y="248" width="12" height="112" fill="#3f8624"/>
-    <text x="892" y="290" text-anchor="middle" class="label">Amazon S3</text>
-    <text x="892" y="324" text-anchor="middle" class="small">Static UI origin</text>
-  </g>
-  <circle cx="214" cy="229" r="19" class="step"/><text x="214" y="229" class="step-text">1</text>
-  <circle cx="476" cy="229" r="19" class="step"/><text x="476" y="229" class="step-text">2</text>
-  <path d="M175 292 H238" class="line"/>
-  <path d="M435 304 H502" class="line"/>
-  <path d="M715 304 H782" class="line"/>
+  <!-- Web Traffic Events -->
+  <g transform="translate(101,364)">
+  <circle cx="24" cy="24" r="19" fill="#FFFFFF" stroke="#232F3E" stroke-width="2.2"/>
+  <ellipse cx="24" cy="24" rx="9" ry="19" fill="none" stroke="#232F3E" stroke-width="1.9"/>
+  <line x1="5.5" y1="18" x2="42.5" y2="18" stroke="#232F3E" stroke-width="1.9"/>
+  <line x1="5.5" y1="30" x2="42.5" y2="30" stroke="#232F3E" stroke-width="1.9"/>
+</g>
+  <text x="125" y="434" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="12.5" font-weight="500" fill="#232F3E">Web Traffic Events</text>
+<text x="125" y="450" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="12.5" font-weight="500" fill="#232F3E">UTM &amp; Sessions</text>
 
-  <!-- Identity and API -->
-  <g>
-    <rect x="245" y="450" width="190" height="112" rx="7" class="node"/>
-    <rect x="245" y="450" width="12" height="112" fill="#dd344c"/>
-    <text x="340" y="492" text-anchor="middle" class="label">Amazon</text>
-    <text x="340" y="520" text-anchor="middle" class="label">Cognito</text>
-    <text x="340" y="546" text-anchor="middle" class="small">Sign-in / tokens</text>
-  </g>
-  <g>
-    <rect x="510" y="450" width="205" height="112" rx="7" class="node"/>
-    <rect x="510" y="450" width="12" height="112" fill="#e7157b"/>
-    <text x="612" y="492" text-anchor="middle" class="label">API Gateway</text>
-    <text x="612" y="526" text-anchor="middle" class="small">Authenticated API</text>
-  </g>
-  <g>
-    <rect x="790" y="450" width="205" height="112" rx="7" class="node"/>
-    <rect x="790" y="450" width="12" height="112" fill="#ed7100"/>
-    <text x="892" y="492" text-anchor="middle" class="label">AWS Lambda</text>
-    <text x="892" y="526" text-anchor="middle" class="small">API handlers</text>
-  </g>
-  <g>
-    <rect x="1080" y="450" width="245" height="112" rx="7" class="node"/>
-    <rect x="1080" y="450" width="12" height="112" fill="#1b659d"/>
-    <text x="1202" y="492" text-anchor="middle" class="label">Redshift Serverless</text>
-    <text x="1202" y="526" text-anchor="middle" class="small">Star schema / analytics</text>
-  </g>
-  <circle cx="476" cy="430" r="19" class="step"/><text x="476" y="430" class="step-text">3</text>
-  <circle cx="756" cy="430" r="19" class="step"/><text x="756" y="430" class="step-text">4</text>
-  <circle cx="1038" cy="430" r="19" class="step"/><text x="1038" y="430" class="step-text">5</text>
-  <path d="M892 360 V410 Q892 430 872 430 H620 V442" class="line"/>
-  <path d="M435 505 H502" class="line"/>
-  <path d="M715 505 H782" class="line"/>
-  <path d="M995 505 H1072" class="line"/>
-  <text x="906" y="398" class="small">dashboard requests</text>
+  <!-- Warehouse Logs -->
+  <g transform="translate(100,554)">
+  <polygon points="25,4 46,16 46,42 4,42 4,16" fill="#FFFFFF" stroke="#232F3E" stroke-width="2.2" stroke-linejoin="round"/>
+  <rect x="13" y="23" width="24" height="19" fill="none" stroke="#232F3E" stroke-width="2"/>
+  <line x1="13" y1="29.5" x2="37" y2="29.5" stroke="#232F3E" stroke-width="1.8"/>
+  <line x1="13" y1="35.5" x2="37" y2="35.5" stroke="#232F3E" stroke-width="1.8"/>
+</g>
+  <text x="125" y="624" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="12.5" font-weight="500" fill="#232F3E">Warehouse Logs</text>
+<text x="125" y="640" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="12.5" font-weight="500" fill="#232F3E">Stock &amp; In-Transit</text>
 
-  <!-- Data pipeline -->
-  <text x="118" y="640" font-size="22" font-weight="600">Analytics data pipeline</text>
-  <text x="118" y="671" class="small">Order, traffic, and warehouse exports</text>
-  <path d="M178 702 v75" class="dashed"/>
-  <g>
-    <rect x="245" y="716" width="190" height="112" rx="7" class="node"/>
-    <rect x="245" y="716" width="12" height="112" fill="#3f8624"/>
-    <text x="340" y="758" text-anchor="middle" class="label">Amazon S3</text>
-    <text x="340" y="792" text-anchor="middle" class="small">Raw / Bronze</text>
-  </g>
-  <g>
-    <rect x="510" y="716" width="205" height="112" rx="7" class="node"/>
-    <rect x="510" y="716" width="12" height="112" fill="#e7157b"/>
-    <text x="612" y="758" text-anchor="middle" class="label">Step Functions</text>
-    <text x="612" y="792" text-anchor="middle" class="small">Pipeline workflow</text>
-  </g>
-  <g>
-    <rect x="790" y="716" width="205" height="112" rx="7" class="node"/>
-    <rect x="790" y="716" width="12" height="112" fill="#e7157b"/>
-    <text x="892" y="758" text-anchor="middle" class="label">AWS Glue</text>
-    <text x="892" y="792" text-anchor="middle" class="small">Catalog + transform</text>
-  </g>
-  <g>
-    <rect x="1080" y="716" width="205" height="112" rx="7" class="node"/>
-    <rect x="1080" y="716" width="12" height="112" fill="#3f8624"/>
-    <text x="1182" y="758" text-anchor="middle" class="label">Amazon S3</text>
-    <text x="1182" y="792" text-anchor="middle" class="small">Silver / Gold</text>
-  </g>
-  <circle cx="476" cy="696" r="19" class="step"/><text x="476" y="696" class="step-text">6</text>
-  <circle cx="756" cy="696" r="19" class="step"/><text x="756" y="696" class="step-text">7</text>
-  <circle cx="1038" cy="696" r="19" class="step"/><text x="1038" y="696" class="step-text">8</text>
-  <path d="M435 772 H502" class="line"/>
-  <path d="M715 772 H782" class="line"/>
-  <path d="M995 772 H1072" class="line"/>
-  <path d="M1182 716 V570" class="line"/>
-  <text x="1202" y="635" class="small">curated load</text>
+  <!-- ======================== MAIN: AWS CLOUD ======================== -->
+  <rect x="272" y="34" width="1080" height="732" fill="#FFFFFF" stroke="#232F3E" stroke-width="1.7"/>
+  <!-- AWS Cloud top-left badge -->
+  <rect x="272" y="34" width="44" height="40" fill="#232F3E"/>
+  <text x="294" y="54" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="13.5" font-weight="700" fill="#FFFFFF" letter-spacing="0.2">aws</text>
+  <path d="M282 61 Q294 68 306 61" fill="none" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round"/>
+  <path d="M304 60 L307 61 L305 64" fill="none" stroke="#FFFFFF" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="332" y="60" font-family="Helvetica Neue, Arial, sans-serif" font-size="16" font-weight="500" fill="#232F3E">AWS Cloud</text>
+  <text x="1330" y="60" text-anchor="end" font-family="Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="600" fill="#9B2C2C">PROPOSED — NOT DEPLOYED</text>
 
-  <!-- Cross-cutting -->
-  <g>
-    <rect x="1390" y="290" width="255" height="130" rx="7" class="node"/>
-    <rect x="1390" y="290" width="12" height="130" fill="#d86613"/>
-    <text x="1517" y="335" text-anchor="middle" class="label">CloudWatch</text>
-    <text x="1517" y="369" text-anchor="middle" class="small">Logs, metrics, alarms</text>
-    <text x="1517" y="398" text-anchor="middle" class="small">API + pipeline health</text>
-  </g>
-  <g>
-    <rect x="1390" y="520" width="255" height="130" rx="7" class="node"/>
-    <rect x="1390" y="520" width="12" height="130" fill="#263746"/>
-    <text x="1517" y="565" text-anchor="middle" class="label">IAM + KMS</text>
-    <text x="1517" y="599" text-anchor="middle" class="small">Least privilege + encryption</text>
-    <text x="1517" y="628" text-anchor="middle" class="small">Cross-cutting controls</text>
-  </g>
-  <g>
-    <rect x="1390" y="750" width="255" height="112" rx="7" class="node"/>
-    <rect x="1390" y="750" width="12" height="112" fill="#ed7100"/>
-    <text x="1517" y="792" text-anchor="middle" class="label">CloudFormation</text>
-    <text x="1517" y="826" text-anchor="middle" class="small">Infrastructure as code</text>
-  </g>
-  <path d="M1325 505 H1368 V354 H1382" class="dashed"/>
-  <path d="M1285 772 H1358 V390 H1382" class="dashed"/>
+  <!-- ======================== AWS ACCOUNT ======================== -->
+  <rect x="298" y="96" width="668" height="646" fill="#FFFFFF" stroke="#232F3E" stroke-width="1.5"/>
+  <!-- AWS Account cloud badge -->
+  <rect x="298" y="96" width="38" height="34" fill="#232F3E"/>
+  <path d="M308 120 C303 120 303 112 309 111 C310 105 319 103 323 108 C329 108 330 115 326 119 C325 120 323 120 321 120 Z" fill="none" stroke="#FFFFFF" stroke-width="1.6" stroke-linejoin="round"/>
+  <text x="350" y="119" font-family="Helvetica Neue, Arial, sans-serif" font-size="14.5" font-weight="500" fill="#232F3E">AWS Account — Medallion Data Platform</text>
 
-  <rect x="105" y="920" width="1575" height="68" rx="6" fill="#f3f5f7" stroke="#c3cbd3"/>
-  <text x="135" y="961" font-size="19" font-weight="600">Design note:</text>
-  <text x="270" y="961" font-size="18">Reference architecture only — AWS resources, API, ETL, and deployment automation are not yet implemented.</text>
+  <!-- Bronze -> Silver Ingestion dashed box -->
+  <rect x="330" y="146" width="328" height="148" fill="#FFFFFF" stroke="#545B64" stroke-width="1.3" stroke-dasharray="4 3"/>
+  <text x="494" y="167" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="500" fill="#232F3E">Bronze → Silver Pipeline</text>
+
+  <!-- Amazon S3 (Bronze) -->
+  <g transform="translate(376,188)">
+  <rect width="64" height="64" fill="#3F8624"/>
+
+  <ellipse cx="32" cy="18" rx="16" ry="5.5" fill="none" stroke="#FFFFFF" stroke-width="2.2"/>
+  <path d="M16 18 L19.5 47 C20 50.5 44 50.5 44.5 47 L48 18" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linejoin="round"/>
+  <path d="M16 20 C9.5 23 10.5 38 18 39" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="32" cy="30" r="2.8" fill="#FFFFFF"/>
+  <path d="M32 33 C36 37 41 37 45 34" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
+
+</g>
+  <text x="408" y="268" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="500" fill="#232F3E">Amazon S3</text>
+<text x="408" y="284" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="500" fill="#232F3E">Bronze (Raw Parquet)</text>
+
+  <!-- AWS Glue (ETL & PII Masking) -->
+  <g transform="translate(546,188)">
+  <rect width="64" height="64" fill="#8C4FFF"/>
+
+  <polygon points="32,12 49,21.5 49,42.5 32,52 15,42.5 15,21.5" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linejoin="round"/>
+  <path d="M22 25 H42 M26 32 H38 M22 39 H42" stroke="#FFFFFF" stroke-width="2.1" stroke-linecap="round"/>
+  <polyline points="28,22 25,25 28,28" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <polyline points="36,36 39,39 36,42" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+
+</g>
+  <text x="578" y="268" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="500" fill="#232F3E">AWS Glue ETL</text>
+<text x="578" y="284" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="500" fill="#232F3E">Dedup · HMAC-SHA256</text>
+
+  <!-- Amazon CloudWatch (Top Right inside AWS Account) -->
+  <g transform="translate(794,188)">
+  <rect width="64" height="64" fill="#E7157B"/>
+
+  <circle cx="37" cy="35" r="10.5" fill="none" stroke="#FFFFFF" stroke-width="2.2"/>
+  <line x1="44.5" y1="42.5" x2="52" y2="50" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M14 38 C10 38 10 29 16 28 C17 20 28 17 34 22" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"/>
+  <line x1="14" y1="38" x2="25" y2="38" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"/>
+  <polyline points="31,37 35,33 38,36 43,30" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+
+</g>
+  <text x="826" y="270" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="12.5" font-weight="500" fill="#232F3E">Amazon CloudWatch</text>
+<text x="826" y="286" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="12.5" font-weight="500" fill="#232F3E">3-Sigma Alerts &amp; Logs</text>
+
+  <!-- Highlighted Container: Amazon Redshift Medallion Warehouse -->
+  <rect x="330" y="346" width="600" height="218" fill="#FFFFFF" stroke="#8C4FFF" stroke-width="2"/>
+  <rect x="330" y="346" width="34" height="30" fill="#8C4FFF"/>
+  <rect x="338" y="353" width="18" height="16" fill="none" stroke="#FFFFFF" stroke-width="1.5"/>
+  <line x1="338" y1="358.5" x2="356" y2="358.5" stroke="#FFFFFF" stroke-width="1.3"/>
+  <line x1="338" y1="364" x2="356" y2="364" stroke="#FFFFFF" stroke-width="1.3"/>
+  <text x="374" y="366" font-family="Helvetica Neue, Arial, sans-serif" font-size="13.5" font-weight="600" fill="#232F3E">Medallion Warehouse</text>
+  <text x="614" y="366" font-family="Helvetica Neue, Arial, sans-serif" font-size="11.5" font-weight="500" fill="#545B64">Star Schema (Silver &amp; Gold)</text>
+
+  <!-- Amazon Redshift -->
+  <g transform="translate(546,402)">
+  <rect width="64" height="64" fill="#8C4FFF"/>
+
+  <rect x="23" y="13" width="18" height="38" rx="1.5" fill="none" stroke="#FFFFFF" stroke-width="2.2"/>
+  <path d="M23 19 L13 24 V40 L23 45" fill="none" stroke="#FFFFFF" stroke-width="2.1" stroke-linejoin="round"/>
+  <path d="M41 19 L51 24 V40 L41 45" fill="none" stroke="#FFFFFF" stroke-width="2.1" stroke-linejoin="round"/>
+  <line x1="27.5" y1="22" x2="36.5" y2="22" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
+  <line x1="27.5" y1="29" x2="36.5" y2="29" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
+  <line x1="27.5" y1="36" x2="36.5" y2="36" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
+  <line x1="27.5" y1="43" x2="36.5" y2="43" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
+
+</g>
+  <text x="578" y="484" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="12.5" font-weight="500" fill="#232F3E">Amazon Redshift</text>
+<text x="578" y="500" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="12.5" font-weight="500" fill="#232F3E">Partitioned · SCD Type 2</text>
+
+  <!-- Amazon S3 (Gold Layer) -->
+  <g transform="translate(794,402)">
+  <rect width="64" height="64" fill="#3F8624"/>
+
+  <ellipse cx="32" cy="18" rx="16" ry="5.5" fill="none" stroke="#FFFFFF" stroke-width="2.2"/>
+  <path d="M16 18 L19.5 47 C20 50.5 44 50.5 44.5 47 L48 18" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linejoin="round"/>
+  <path d="M16 20 C9.5 23 10.5 38 18 39" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="32" cy="30" r="2.8" fill="#FFFFFF"/>
+  <path d="M32 33 C36 37 41 37 45 34" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
+
+</g>
+  <text x="826" y="484" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="12.5" font-weight="500" fill="#232F3E">Amazon S3 (Gold)</text>
+<text x="826" y="500" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="12.5" font-weight="500" fill="#232F3E">Materialized Aggregates</text>
+
+  <!-- Schema summary bar inside warehouse frame -->
+  <rect x="348" y="512" width="564" height="38" rx="4" fill="#F2F3F3" stroke="#D5DBDB" stroke-width="1"/>
+  <text x="630" y="527" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="11" font-weight="500" fill="#232F3E">Facts: fact_sales  ·  fact_inventory_logs  ·  fact_web_traffic</text>
+  <text x="630" y="543" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="11" font-weight="500" fill="#545B64">Dims: dim_customers  ·  dim_products (SCD Type 2)  ·  dim_warehouses</text>
+
+  <!-- Bottom Row inside AWS Account: Governance & Incident Store -->
+  <!-- AWS IAM -->
+  <g transform="translate(402,618)">
+  <rect width="64" height="64" fill="#DD344C"/>
+
+  <path d="M32 12 L48 18 V32 C48 42.5 40.5 49 32 52 C23.5 49 16 42.5 16 32 V18 Z" fill="none" stroke="#FFFFFF" stroke-width="2.3" stroke-linejoin="round"/>
+  <rect x="25" y="30" width="14" height="11" rx="1.8" fill="none" stroke="#FFFFFF" stroke-width="2"/>
+  <path d="M28 30 V26.5 C28 23.5 36 23.5 36 26.5 V30" fill="none" stroke="#FFFFFF" stroke-width="2"/>
+  <circle cx="32" cy="35.5" r="1.7" fill="#FFFFFF"/>
+
+</g>
+  <text x="434" y="700" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="500" fill="#232F3E">AWS IAM (RBAC)</text>
+<text x="434" y="716" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="500" fill="#232F3E">Analyst · Engineer · Admin</text>
+
+  <!-- AWS CloudTrail -->
+  <g transform="translate(598,618)">
+  <rect width="64" height="64" fill="#E7157B"/>
+
+  <path d="M17 44 C11 44 10 35 17 34 C18 24 31 21 37 28 C44 28 47 35 44 41" fill="none" stroke="#FFFFFF" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+  <line x1="22" y1="49" x2="48" y2="49" stroke="#FFFFFF" stroke-width="2.1" stroke-linecap="round"/>
+  <circle cx="28" cy="49" r="2.2" fill="#FFFFFF"/>
+  <circle cx="38" cy="49" r="2.2" fill="#FFFFFF"/>
+  <circle cx="48" cy="49" r="2.2" fill="#FFFFFF"/>
+  <line x1="34" y1="36" x2="34" y2="46" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
+
+</g>
+  <text x="630" y="700" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="500" fill="#232F3E">AWS CloudTrail</text>
+<text x="630" y="716" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="500" fill="#232F3E">AWS API Audit Events</text>
+
+  <!-- incident_log table -->
+  <g transform="translate(794,618)">
+  <rect width="64" height="64" fill="#01A88D"/>
+
+  <ellipse cx="32" cy="18" rx="16" ry="5.5" fill="none" stroke="#FFFFFF" stroke-width="2.2"/>
+  <path d="M16 18 V44 C16 47.5 48 47.5 48 44 V18" fill="none" stroke="#FFFFFF" stroke-width="2.2"/>
+  <path d="M16 27 C16 30.5 48 30.5 48 27" fill="none" stroke="#FFFFFF" stroke-width="1.9"/>
+  <path d="M16 36 C16 39.5 48 39.5 48 36" fill="none" stroke="#FFFFFF" stroke-width="1.9"/>
+  <circle cx="47" cy="46" r="8" fill="#01A88D" stroke="#FFFFFF" stroke-width="2"/>
+  <line x1="47" y1="42" x2="47" y2="46.5" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="47" cy="49.5" r="1.2" fill="#FFFFFF"/>
+
+</g>
+  <text x="826" y="700" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="500" fill="#232F3E">incident_log Table</text>
+<text x="826" y="716" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="500" fill="#232F3E">3-Sigma Anomaly Store</text>
+
+  <!-- ======================== RIGHT PANEL: SQL ENGINES & BI ======================== -->
+  <rect x="1028" y="96" width="298" height="646" fill="#FFFFFF" stroke="#232F3E" stroke-width="1.5"/>
+  <!-- Panel badge -->
+  <rect x="1028" y="96" width="38" height="34" fill="#232F3E"/>
+  <polygon points="1047,104 1057,109 1047,114 1037,109" fill="none" stroke="#FFFFFF" stroke-width="1.5" stroke-linejoin="round"/>
+  <polyline points="1037,114 1047,119 1057,114" fill="none" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <polyline points="1037,119 1047,124 1057,119" fill="none" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="1078" y="119" font-family="Helvetica Neue, Arial, sans-serif" font-size="14" font-weight="500" fill="#232F3E">SQL Engines &amp; BI Layer</text>
+
+  <!-- Olympus Executive Dashboard -->
+  <g transform="translate(1149,182)">
+  <rect x="3" y="2" width="50" height="34" rx="2.5" fill="#FFFFFF" stroke="#232F3E" stroke-width="2.2"/>
+  <rect x="8" y="7" width="40" height="24" fill="none" stroke="#232F3E" stroke-width="1.6"/>
+  <rect x="13" y="20" width="6" height="8" fill="#8C4FFF"/>
+  <rect x="22" y="15" width="6" height="13" fill="#01A88D"/>
+  <rect x="31" y="11" width="6" height="17" fill="#ED7100"/>
+  <polyline points="12,17 24,13 35,9 43,12" fill="none" stroke="#232F3E" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <line x1="22" y1="36" x2="22" y2="43" stroke="#232F3E" stroke-width="2.2"/>
+  <line x1="34" y1="36" x2="34" y2="43" stroke="#232F3E" stroke-width="2.2"/>
+  <line x1="14" y1="43" x2="42" y2="43" stroke="#232F3E" stroke-width="2.4" stroke-linecap="round"/>
+</g>
+  <text x="1177" y="254" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="12.5" font-weight="500" fill="#232F3E">Olympus Dashboard</text>
+<text x="1177" y="270" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="12.5" font-weight="500" fill="#232F3E">React 19 · TypeScript · Vite</text>
+
+  <!-- Divider between BI Dashboard and SQL Engines -->
+  <line x1="1054" y1="306" x2="1300" y2="306" stroke="#D5DBDB" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="1177" y="330" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="600" fill="#545B64">SQL Analytics Modules (sql/)</text>
+
+  <!-- 2x2 grid of orange SQL module icons (matching sample style!) -->
+  <g transform="translate(1087,387)">
+  <rect x="2" y="2" width="38" height="46" fill="#FFFFFF" stroke="#ED7100" stroke-width="2.3"/>
+  <rect x="8" y="10" width="6.5" height="6.5" fill="none" stroke="#ED7100" stroke-width="1.9"/>
+  <rect x="8" y="21.5" width="6.5" height="6.5" fill="none" stroke="#ED7100" stroke-width="1.9"/>
+  <rect x="8" y="33" width="6.5" height="6.5" fill="none" stroke="#ED7100" stroke-width="1.9"/>
+  <line x1="19" y1="13" x2="33" y2="13" stroke="#ED7100" stroke-width="2.1"/>
+  <line x1="19" y1="24.5" x2="33" y2="24.5" stroke="#ED7100" stroke-width="2.1"/>
+  <line x1="19" y1="36" x2="29" y2="36" stroke="#ED7100" stroke-width="2.1"/>
+</g>
+  <text x="1108" y="456" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="11.5" font-weight="500" fill="#232F3E">architecture.sql</text>
+<text x="1108" y="472" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="11.5" font-weight="500" fill="#232F3E">Star Schema DDL</text>
+
+  <g transform="translate(1227,387)">
+  <rect x="2" y="2" width="38" height="46" fill="#FFFFFF" stroke="#ED7100" stroke-width="2.3"/>
+  <rect x="8" y="10" width="6.5" height="6.5" fill="none" stroke="#ED7100" stroke-width="1.9"/>
+  <rect x="8" y="21.5" width="6.5" height="6.5" fill="none" stroke="#ED7100" stroke-width="1.9"/>
+  <rect x="8" y="33" width="6.5" height="6.5" fill="none" stroke="#ED7100" stroke-width="1.9"/>
+  <line x1="19" y1="13" x2="33" y2="13" stroke="#ED7100" stroke-width="2.1"/>
+  <line x1="19" y1="24.5" x2="33" y2="24.5" stroke="#ED7100" stroke-width="2.1"/>
+  <line x1="19" y1="36" x2="29" y2="36" stroke="#ED7100" stroke-width="2.1"/>
+</g>
+  <text x="1248" y="456" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="11.5" font-weight="500" fill="#232F3E">forecasting_engine.sql</text>
+<text x="1248" y="472" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="11.5" font-weight="500" fill="#232F3E">7-Day Burn Rate</text>
+
+  <g transform="translate(1087,553)">
+  <rect x="2" y="2" width="38" height="46" fill="#FFFFFF" stroke="#ED7100" stroke-width="2.3"/>
+  <rect x="8" y="10" width="6.5" height="6.5" fill="none" stroke="#ED7100" stroke-width="1.9"/>
+  <rect x="8" y="21.5" width="6.5" height="6.5" fill="none" stroke="#ED7100" stroke-width="1.9"/>
+  <rect x="8" y="33" width="6.5" height="6.5" fill="none" stroke="#ED7100" stroke-width="1.9"/>
+  <line x1="19" y1="13" x2="33" y2="13" stroke="#ED7100" stroke-width="2.1"/>
+  <line x1="19" y1="24.5" x2="33" y2="24.5" stroke="#ED7100" stroke-width="2.1"/>
+  <line x1="19" y1="36" x2="29" y2="36" stroke="#ED7100" stroke-width="2.1"/>
+</g>
+  <text x="1108" y="622" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="11.5" font-weight="500" fill="#232F3E">attribution_engine.sql</text>
+<text x="1108" y="638" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="11.5" font-weight="500" fill="#232F3E">First-Touch LTV</text>
+
+  <g transform="translate(1227,553)">
+  <rect x="2" y="2" width="38" height="46" fill="#FFFFFF" stroke="#ED7100" stroke-width="2.3"/>
+  <rect x="8" y="10" width="6.5" height="6.5" fill="none" stroke="#ED7100" stroke-width="1.9"/>
+  <rect x="8" y="21.5" width="6.5" height="6.5" fill="none" stroke="#ED7100" stroke-width="1.9"/>
+  <rect x="8" y="33" width="6.5" height="6.5" fill="none" stroke="#ED7100" stroke-width="1.9"/>
+  <line x1="19" y1="13" x2="33" y2="13" stroke="#ED7100" stroke-width="2.1"/>
+  <line x1="19" y1="24.5" x2="33" y2="24.5" stroke="#ED7100" stroke-width="2.1"/>
+  <line x1="19" y1="36" x2="29" y2="36" stroke="#ED7100" stroke-width="2.1"/>
+</g>
+  <text x="1248" y="622" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="11.5" font-weight="500" fill="#232F3E">anomaly_detection.sql</text>
+<text x="1248" y="638" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="11.5" font-weight="500" fill="#232F3E">3-Sigma Health Check</text>
+
+  <!-- ======================== CONNECTORS & ARROWS ======================== -->
+
+  <!-- Data Sources collector bus -> Step 1 -> Amazon S3 (Bronze) -->
+  <path d="M174 198 H248 V578 H174" fill="none" stroke="#232F3E" stroke-width="1.6"/>
+  <path d="M174 388 H248" fill="none" stroke="#232F3E" stroke-width="1.6"/>
+  <path d="M248 220 H372" fill="none" stroke="#232F3E" stroke-width="1.8" marker-end="url(#arrow)"/>
+
+  <!-- 2: Amazon S3 (Bronze) -> AWS Glue ETL -->
+  <path d="M440 220 H542" fill="none" stroke="#232F3E" stroke-width="1.8" marker-end="url(#arrow)"/>
+
+  <!-- 3: AWS Glue ETL -> Amazon Redshift -->
+  <path d="M578 292 V398" fill="none" stroke="#232F3E" stroke-width="1.8" marker-end="url(#arrow)"/>
+
+  <!-- 4: Amazon Redshift -> Amazon S3 (Gold) -->
+  <path d="M610 434 H790" fill="none" stroke="#232F3E" stroke-width="1.8" marker-end="url(#arrow)"/>
+
+  <!-- 5: Medallion Warehouse -> Amazon CloudWatch -->
+  <path d="M826 346 V294" fill="none" stroke="#545B64" stroke-width="1.6" stroke-dasharray="5 3" marker-end="url(#arrow-muted)"/>
+
+  <!-- 6: AWS IAM -> Medallion Warehouse -->
+  <path d="M434 614 V568" fill="none" stroke="#545B64" stroke-width="1.6" stroke-dasharray="5 3" marker-end="url(#arrow-muted)"/>
+
+  <!-- 7: Medallion Warehouse -> AWS CloudTrail -->
+  <path d="M630 564 V614" fill="none" stroke="#545B64" stroke-width="1.6" stroke-dasharray="5 3" marker-end="url(#arrow-muted)"/>
+
+  <!-- 8: Medallion Warehouse -> incident_log -->
+  <path d="M826 564 V614" fill="none" stroke="#545B64" stroke-width="1.6" stroke-dasharray="5 3" marker-end="url(#arrow-muted)"/>
+
+  <!-- 9: SQL Engines & BI Layer -> Medallion Warehouse (applies DDL, views & procedure) -->
+  <path d="M1028 486 H934" fill="none" stroke="#232F3E" stroke-width="1.8" marker-end="url(#arrow)"/>
+
+  <!-- 10: Amazon S3 (Gold) -> Olympus Dashboard -->
+  <path d="M858 434 H996 V206 H1145" fill="none" stroke="#232F3E" stroke-width="1.8" marker-end="url(#arrow)"/>
+
+  <!-- ======================== STEP BADGES (1..10) ======================== -->
+  <g>
+  <circle cx="318" cy="192" r="13" fill="#232F3E"/>
+  <text x="318" y="192.5" text-anchor="middle" dominant-baseline="central" font-family="Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="700" fill="#FFFFFF">1</text>
+</g>
+  <g>
+  <circle cx="491" cy="192" r="13" fill="#232F3E"/>
+  <text x="491" y="192.5" text-anchor="middle" dominant-baseline="central" font-family="Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="700" fill="#FFFFFF">2</text>
+</g>
+  <g>
+  <circle cx="550" cy="322" r="13" fill="#232F3E"/>
+  <text x="550" y="322.5" text-anchor="middle" dominant-baseline="central" font-family="Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="700" fill="#FFFFFF">3</text>
+</g>
+  <g>
+  <circle cx="700" cy="408" r="13" fill="#232F3E"/>
+  <text x="700" y="408.5" text-anchor="middle" dominant-baseline="central" font-family="Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="700" fill="#FFFFFF">4</text>
+</g>
+  <g>
+  <circle cx="798" cy="320" r="13" fill="#232F3E"/>
+  <text x="798" y="320.5" text-anchor="middle" dominant-baseline="central" font-family="Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="700" fill="#FFFFFF">5</text>
+</g>
+  <g>
+  <circle cx="406" cy="591" r="13" fill="#232F3E"/>
+  <text x="406" y="591.5" text-anchor="middle" dominant-baseline="central" font-family="Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="700" fill="#FFFFFF">6</text>
+</g>
+  <g>
+  <circle cx="602" cy="591" r="13" fill="#232F3E"/>
+  <text x="602" y="591.5" text-anchor="middle" dominant-baseline="central" font-family="Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="700" fill="#FFFFFF">7</text>
+</g>
+  <g>
+  <circle cx="798" cy="591" r="13" fill="#232F3E"/>
+  <text x="798" y="591.5" text-anchor="middle" dominant-baseline="central" font-family="Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="700" fill="#FFFFFF">8</text>
+</g>
+  <g>
+  <circle cx="996" cy="514" r="13" fill="#232F3E"/>
+  <text x="996" y="514.5" text-anchor="middle" dominant-baseline="central" font-family="Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="700" fill="#FFFFFF">9</text>
+</g>
+  <g>
+  <circle cx="1086" cy="178" r="13" fill="#232F3E"/>
+  <text x="1086" y="178.5" text-anchor="middle" dominant-baseline="central" font-family="Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="700" fill="#FFFFFF">10</text>
+</g>
 </svg>

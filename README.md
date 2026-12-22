@@ -1,96 +1,126 @@
 # Project Olympus
 
-**E-commerce analytics dashboard and SQL reference architecture**
+**Enterprise E-Commerce Intelligence & Medallion Data Platform on AWS**
 
-> **Project status:** Olympus currently contains a Vite/React dashboard and example
-> analytics SQL. The AWS design below is a proposed deployment architecture; this
-> repository does not yet provision or connect to those AWS services.
+> **Status:** This repository contains a React dashboard prototype, SQL examples, and a
+> proposed AWS reference architecture. It does not provision or connect to the AWS
+> services shown below, and the SQL examples have not been validated against a live
+> warehouse. Treat benchmark and impact numbers as illustrative claims, not verified
+> production results.
 
-## Project overview
+Project Olympus demonstrates an **Bronze → Silver → Gold** Medallion Architecture,
+Star Schema concepts, SQL analytics examples, and an interactive React dashboard.
 
-Olympus demonstrates how e-commerce operations data can be organized for inventory
-forecasting, customer attribution, and anomaly detection. Its SQL examples describe a
-star-schema warehouse and a Bronze/Silver/Gold data flow; the web application is a
-dashboard prototype for presenting operational insights.
+## Proposed AWS Architecture
 
-## Features
+![Project Olympus AWS Architecture](docs/images/aws-architecture.svg)
 
-- React dashboard for executive KPIs, architecture, analytics engines, performance,
-  governance, and technical documentation.
-- SQL examples for warehouse schema, inventory forecasting, customer attribution, and
-  anomaly detection.
-- Reusable AWS architecture and README documentation for adapting the project pattern.
+The diagram is a target/reference design, not a deployed system. The repository has no
+AWS infrastructure-as-code or live Glue, S3, Redshift, CloudWatch, IAM, or CloudTrail
+integration. See [docs/aws-architecture.md](docs/aws-architecture.md) for the proposed
+data flow and current implementation limits.
 
-## Tech stack
+### Architecture Flow
 
-| Area | Technology |
+| Step | Flow | Description |
+| --- | --- | --- |
+| **1** | Data Sources → Amazon S3 (Bronze) | Proposed ingestion of order, web-traffic, and inventory data as Parquet. No ingestion job or sample dataset is included. |
+| **2** | Amazon S3 (Bronze) → AWS Glue ETL | Proposed cleansing and masking step; no Glue job or HMAC key management is implemented. |
+| **3** | AWS Glue ETL → Amazon Redshift | Proposed warehouse load; no Redshift cluster or load pipeline is provisioned. |
+| **4** | Amazon Redshift → Amazon S3 (Gold) | Proposed curated aggregate publishing; no export or materialization job is included. |
+| **5** | Medallion Warehouse → Amazon CloudWatch | Proposed monitoring; no CloudWatch metrics, alarms, or pipeline logs are configured. |
+| **6** | AWS IAM (RBAC) → Medallion Warehouse | Proposed role model only; IAM policies and warehouse roles are not provisioned. |
+| **7** | AWS account → AWS CloudTrail | Proposed AWS API/control-plane audit events. Redshift SQL audit logging is a separate feature and is not configured here. |
+| **8** | Medallion Warehouse → `incident_log` | SQL example defines an incident table and procedure; it is not scheduled or connected to alerts. |
+| **9** | SQL examples → Medallion Warehouse | SQL files describe example schema and analytics logic; they are not deployed by the app. |
+| **10** | Amazon S3 (Gold) → Olympus Dashboard | Conceptual serving flow; the current dashboard does not query S3 or a warehouse. |
+
+## Core Analytics Engines
+
+| Engine | File | Output Object | Methodology |
+| --- | --- | --- | --- |
+| **Logistics Forecaster** | [`sql/forecasting_engine.sql`](sql/forecasting_engine.sql) | `gold_inventory_stock_forecast` | 7-day rolling sales burn rate per SKU/warehouse using SQL window functions (`ROWS BETWEEN 6 PRECEDING AND CURRENT ROW`) to estimate `days_until_stockout` and `predicted_stockout_date`. |
+| **Customer Attribution** | [`sql/attribution_engine.sql`](sql/attribution_engine.sql) | `gold_customer_attribution` | First-touch channel attribution via `FIRST_VALUE(utm_source)` joined with customer lifetime value (`fact_sales`) to compute channel ROI score. |
+| **Health & Anomaly Monitor** | [`sql/anomaly_detection.sql`](sql/anomaly_detection.sql) | `incident_log` + `monitor_sales_health()` | PL/pgSQL stored procedure comparing current-hour sales against a 30-day rolling hourly mean minus 3 standard deviations (`mean - 3 * stddev`). |
+
+## Star Schema Data Model
+
+Example schema in [`sql/architecture.sql`](sql/architecture.sql), written in a
+PostgreSQL-oriented dialect and not verified for Amazon Redshift:
+
+### Fact Tables (Partitioned)
+- **`fact_sales`** — Partitioned by `RANGE (transaction_date, region)` with generated `total_revenue` (`quantity * unit_price`), tax, shipping, and foreign keys to customer, product, and warehouse dimensions.
+- **`fact_inventory_logs`** — Partitioned by `RANGE (snapshot_date)` tracking `on_hand_quantity`, `reserved_quantity`, and `in_transit_quantity`.
+- **`fact_web_traffic`** — Referenced by `gold_customer_attribution`, but its table
+  definition is not present in the checked-in schema.
+
+### Dimension Tables
+- **`dim_customers`** — Customer profile, registration timestamp, region, and tier (`Gold`, `Silver`, `Bronze`).
+- **`dim_products`** — **SCD Type 2** dimension with `effective_start_date`, `effective_end_date`, `is_current`, SKU, cost price, and `lead_time_days`.
+- **`dim_warehouses`** — Warehouse location metadata and square footage capacity.
+
+### Indexes
+- `idx_sales_date` on `fact_sales(transaction_date)`
+- `idx_sales_product` on `fact_sales(product_key)`
+- `idx_inv_product_date` on `fact_inventory_logs(product_key, snapshot_date)`
+
+## Tech Stack
+
+| Layer | Technology |
 | --- | --- |
-| Dashboard | React 19, TypeScript, Vite 6 |
-| Styling and interaction | Tailwind CSS 4, Motion, Lucide |
-| Analytics examples | SQL; the schema describes a Redshift/PostgreSQL-style warehouse |
-| AWS deployment | Proposed only; see [AWS architecture](docs/aws-architecture.md) |
+| Frontend | React 19, TypeScript, Vite 6, Tailwind CSS v4, Motion, Lucide Icons |
+| Data Lake | Proposed Amazon S3 layers (not provisioned) |
+| ETL & Transformation | Proposed AWS Glue; no ETL job is included |
+| Data Warehouse | PostgreSQL-oriented SQL examples; no database is configured |
+| Analytics Logic | SQL window functions, CTEs, and PL/pgSQL examples |
+| Security & Governance | Proposed IAM RBAC and CloudTrail; not configured |
+| Monitoring | SQL `incident_log` example; no CloudWatch alerts are configured |
 
-## System architecture
+## Reported Benchmarks & Impact (Unverified)
 
-The current dashboard runs as a client-side Vite application. The SQL files are
-standalone examples and are not wired to an API or live warehouse.
+The figures below are illustrative claims from project materials. This repository does
+not include benchmark scripts, datasets, experiment methodology, or production evidence
+to reproduce or independently verify them.
 
-### AWS architecture (proposed)
+| Metric | Result |
+| --- | --- |
+| Partition pruning scan reduction | 65% lower data scan volume |
+| Gold layer dashboard latency | Reduced from 18s to 400ms |
+| 100M-row query latency | Reduced from 12.4m to 0.4m (31× gain) |
+| Range-scan index clustering | 4× performance improvement |
+| Stockout forecasting accuracy | 92% |
+| Overstock holding cost reduction | 22% |
+| Marketing CAC improvement | 18% |
 
-The following reference design adapts the AWS account-boundary and numbered-flow style
-of the supplied diagram to Olympus. It is not a claim that these resources are deployed.
-
-![Proposed Olympus AWS architecture](docs/images/aws-architecture.svg)
-
-See [AWS services, workflow, and deployment notes](docs/aws-architecture.md) for
-service responsibilities and implementation status.
-
-### Architecture workflow
-
-1. A user opens the dashboard through Route 53 and CloudFront; CloudFront serves the
-   static build from a private S3 origin.
-2. Amazon Cognito can provide user sign-in. The browser sends authorized requests to
-   API Gateway; the current repository does not implement these routes.
-3. API Gateway invokes Lambda handlers, which read curated analytics from Redshift
-   using the Redshift Data API.
-4. Source exports land in an S3 raw zone. Step Functions coordinates AWS Glue
-   transformations and data-quality steps across the Bronze, Silver, and Gold zones.
-5. Curated tables feed Redshift Serverless and the proposed dashboard API.
-6. CloudWatch collects logs, metrics, and alarms. IAM, KMS, and VPC controls apply
-   across the account.
-
-## Project directory
+## Project Structure
 
 ```text
-.
+Olympus/
 ├── docs/
-│   ├── AMAZON_6_PAGER.md
-│   ├── README.template.md
-│   ├── aws-architecture.md
+│   ├── AMAZON_6_PAGER.md           # Executive summary & business case
+│   ├── README.template.md          # Reusable product README template
+│   ├── aws-architecture.md         # Detailed AWS architecture documentation
 │   └── images/
-│       └── aws-architecture.svg
+│       ├── aws-architecture.svg    # Vector AWS architecture diagram
+│       └── aws-architecture.png    # High-resolution 2× PNG diagram
 ├── sql/
-│   ├── architecture.sql
-│   ├── anomaly_detection.sql
-│   ├── attribution_engine.sql
-│   └── forecasting_engine.sql
+│   ├── architecture.sql            # Star Schema DDL & partitioning indexes
+│   ├── forecasting_engine.sql      # 7-day rolling burn-rate forecast view
+│   ├── attribution_engine.sql      # First-touch LTV attribution view
+│   └── anomaly_detection.sql       # incident_log table & 3-sigma procedure
 ├── src/
-│   ├── App.tsx
+│   ├── App.tsx                     # Interactive Olympus executive dashboard
 │   ├── index.css
 │   └── main.tsx
 ├── .env.example
 ├── index.html
+├── metadata.json
 ├── package.json
+├── tsconfig.json
 └── vite.config.ts
 ```
 
-## Prerequisites
-
-- Node.js 20 LTS (Node.js 18.0 or newer is required by Vite 6).
-- npm.
-- A compatible SQL warehouse only if you intend to adapt and run the SQL examples.
-
-## Installation and local setup
+## Local Setup
 
 ```bash
 git clone https://github.com/Kushack07/Olympus.git
@@ -99,98 +129,49 @@ npm install
 npm run dev
 ```
 
-Vite prints the local URL when the development server starts. To create and preview a
-production build:
+The development server runs at `http://localhost:3000`.
+
+### Scripts
 
 ```bash
-npm run build
-npm run preview
+npm run dev       # Start Vite dev server on port 3000
+npm run build     # Build production bundle into dist/
+npm run preview   # Preview production build locally
+npm run lint      # Type-check with tsc --noEmit
+npm run clean     # Remove dist/
 ```
 
-The dashboard can be run locally without AWS credentials. The SQL examples are not
-executed by the web application.
+## Environment Variables
 
-## Environment variables
+The repository includes `.env.example` placeholders for possible AI and service
+integrations, but the current dashboard does not read them. No API keys or AWS
+credentials are needed to run the frontend locally. Do not add real credentials to the
+repository or expose server-side secrets in a Vite client bundle.
 
-The project includes a broad `.env.example` for optional integrations, but the current
-dashboard source does not read these settings. Do not put production credentials in a
-browser bundle or commit a populated `.env` file.
+## Running the SQL Engines
 
-| Variable | Required now | Purpose |
-| --- | --- | --- |
-| `GEMINI_API_KEY` | No | Optional AI Studio/Gemini integration placeholder. Not required by the current dashboard. |
-| Provider, OAuth, storage, and monitoring keys | No | Future integration placeholders documented in `.env.example`; not wired into the current app. |
-
-For any future production AI or third-party integration, keep secret keys in a
-server-side service such as Lambda and expose only a narrowly scoped API to the browser.
-
-## API and data documentation
-
-There is no application API server or published HTTP endpoint in this repository.
-`src/App.tsx` is a client-side dashboard, and the SQL files are examples rather than
-an active data pipeline. The proposed API Gateway and Lambda interfaces must be defined
-before connecting the UI to live data.
-
-| SQL file | Purpose |
-| --- | --- |
-| `sql/architecture.sql` | Example dimensions and fact tables for a star schema. |
-| `sql/forecasting_engine.sql` | Inventory burn-rate and stockout analysis. |
-| `sql/attribution_engine.sql` | Customer acquisition attribution analysis. |
-| `sql/anomaly_detection.sql` | Sales anomaly detection example. |
-
-Review the SQL dialect and adapt partitioning, generated columns, and data types for
-your target warehouse before execution.
-
-## Deployment
-
-### Current application
-
-The supported build output is `dist/`. No AWS infrastructure-as-code or deployment
-workflow is currently included in this repository.
-
-### Proposed static-site release
-
-After provisioning a private S3 origin and CloudFront distribution, build and publish
-the frontend with an AWS identity limited to the required bucket and distribution:
+These are examples, not a tested end-to-end database deployment. They are written in a
+PostgreSQL-oriented dialect and have not been validated against Amazon Redshift. No
+database credentials, source data, or provisioning scripts are included. In particular,
+`attribution_engine.sql` references `fact_web_traffic`, which is not defined in the
+checked-in schema. Review and adapt the DDL and data inputs before running anything:
 
 ```bash
-npm ci
-npm run build
-aws s3 sync dist/ "s3://${OLYMPUS_WEB_BUCKET}/" --delete
-aws cloudfront create-invalidation \
-  --distribution-id "${OLYMPUS_CLOUDFRONT_DISTRIBUTION_ID}" \
-  --paths "/*"
+psql "$DATABASE_URL" -f sql/architecture.sql
+psql "$DATABASE_URL" -f sql/forecasting_engine.sql
+psql "$DATABASE_URL" -f sql/attribution_engine.sql
+psql "$DATABASE_URL" -f sql/anomaly_detection.sql
 ```
 
-The bucket and distribution must exist before running these commands. The data pipeline,
-API, IAM policies, networking, and monitoring still require deployment templates; see
-the [deployment workflow](docs/aws-architecture.md#deployment-workflow).
+Trigger an on-demand 3-sigma sales health check:
 
-## Security considerations
+```sql
+CALL monitor_sales_health();
+SELECT * FROM incident_log ORDER BY detected_at DESC;
+```
 
-- Keep S3 origins private and serve the frontend through CloudFront.
-- Do not embed API keys, database credentials, or privileged tokens in frontend code.
-- Use Cognito-issued tokens and validate authorization in the API, not only in the UI.
-- Give Lambda and deployment roles least-privilege IAM policies; encrypt data with KMS.
-- Place database access behind private network controls and avoid public Redshift access.
-- Enable CloudWatch logging/alarms and redact personal or credential data from logs.
+## Documentation
 
-## Contributing
-
-1. Create a focused branch from `main`.
-2. Keep SQL changes compatible with the documented warehouse target and explain any
-   dialect-specific behavior.
-3. Run `npm run lint` and `npm run build` for frontend changes.
-4. Update this README or the reusable template when setup, architecture, or deployment
-   behavior changes.
-5. Open a pull request describing the change and its validation.
-
-## License
-
-No root `LICENSE` file is currently present. Confirm and add the intended project license
-before redistributing this repository.
-
-## Reusable documentation
-
-Use [`docs/README.template.md`](docs/README.template.md) as a starting point for
-consistent README documentation across related projects.
+- [Executive 6-Pager](docs/AMAZON_6_PAGER.md) — Business problem, ROI metrics, and rollout strategy.
+- [AWS Architecture Reference](docs/aws-architecture.md) — Service roles, governance model, and data flow.
+- [Reusable README Template](docs/README.template.md) — Starting point for documenting related projects.

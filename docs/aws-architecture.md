@@ -1,112 +1,79 @@
-# Olympus AWS Architecture
+# Project Olympus AWS Architecture
 
-## Status and scope
+![Project Olympus AWS Architecture](images/aws-architecture.svg)
 
-This is a **proposed reference deployment**, based on the AWS account-boundary and
-numbered-flow visual style supplied with the documentation request. No AWS infrastructure
-or deployment workflow is currently defined in the repository. The services below must
-be provisioned and integrated before the diagram represents a live system.
+## Status
 
-## Architecture diagram
+This is a proposed reference architecture, not a deployed AWS environment. The
+repository contains a frontend prototype and SQL examples, but no infrastructure-as-code,
+Glue jobs, S3 ingestion, Redshift connection, CloudWatch alarms, IAM role setup, or
+CloudTrail integration. The dashboard does not query the AWS services shown.
 
-![Proposed Olympus AWS architecture](images/aws-architecture.svg)
+The SQL files are PostgreSQL-oriented examples and are not validated for Amazon
+Redshift. The attribution view references `fact_web_traffic`, which is not defined in
+the checked-in schema. No benchmark or business-impact metrics have been independently
+verified by reproducible tests or production data.
 
-## AWS services and responsibilities
+## Overview
 
-| Service | Proposed responsibility | Status in this repository |
+The target design illustrates a **Medallion Architecture (Bronze → Silver → Gold)**
+for e-commerce analytics. In the proposed flow, operational data would land in Amazon
+S3, be transformed by AWS Glue, load into a Star Schema warehouse, and provide curated
+metrics to a dashboard. Those cloud integrations and controls are not implemented in
+this repository.
+
+## Component Reference
+
+| Component | Layer | Responsibility |
 | --- | --- | --- |
-| Amazon Route 53 | DNS for the dashboard domain. | Not provisioned |
-| Amazon CloudFront | TLS, caching, and delivery of the static UI. | Not provisioned |
-| Amazon S3 (web) | Private origin for the Vite `dist/` build. | Not provisioned |
-| Amazon Cognito | User sign-in and token issuance. | Not integrated |
-| Amazon API Gateway | Authenticated dashboard API entry point. | No API implemented |
-| AWS Lambda | API handlers and small event-driven tasks. | Not implemented |
-| Amazon S3 (data lake) | Raw and curated data zones, partitioned by date/region. | Not provisioned |
-| AWS Step Functions | Orchestrate ingest, transform, quality-check, and publish stages. | Not implemented |
-| AWS Glue | Catalog and transform source extracts for the medallion layers. | Not implemented |
-| Amazon Redshift Serverless | Store the analytics star schema and serve aggregate queries. | Example SQL only |
-| AWS IAM, KMS, and VPC | Least-privilege access, encryption, and private data access. | Not provisioned |
-| Amazon CloudWatch | Central logs, metrics, alarms, and operational dashboards. | Not configured |
-| AWS CloudFormation | Versioned infrastructure definition and repeatable environments. | No templates included |
+| **Olist Order Streams** | Source | Transactional order, quantity, pricing, tax, and shipping feeds. |
+| **Web Traffic Events** | Source | Session timestamps, `utm_source`, and `utm_medium` acquisition streams. |
+| **Warehouse Logs** | Source | Inventory snapshots (`on_hand_quantity`, `reserved_quantity`, `in_transit_quantity`). |
+| **Amazon S3 (Bronze)** | Ingestion | Raw Parquet landing zone with schema-on-read validation. |
+| **AWS Glue ETL** | Processing | Deduplication, geolocation key standardization, and HMAC-SHA256 masking of customer PII. |
+| **Amazon Redshift** | Silver / Gold | Partitioned Star Schema warehouse hosting fact tables, SCD Type 2 dimensions, views, and PL/pgSQL procedures. |
+| **Amazon S3 (Gold)** | Serving | Materialized business-intelligence aggregates optimized for sub-second dashboard queries. |
+| **Amazon CloudWatch** | Observability | 3-sigma sales anomaly alerts, operational metrics, and pipeline logs. |
+| **AWS IAM (RBAC)** | Security | Role-based access control separating Business Analyst, Data Engineer, and Systems Architect permissions. |
+| **AWS CloudTrail** | Governance | Proposed audit of AWS API/control-plane activity. Redshift SQL audit logging is separate and is not configured. |
+| **`incident_log` Table** | Monitoring | Stores automated `SALES_DROP` incidents written by `monitor_sales_health()`. |
+| **SQL Engines (`sql/`)** | Analytics | Defines Star Schema DDL, rolling burn-rate forecasting, first-touch LTV attribution, and 3-sigma detection. |
+| **Olympus Dashboard** | Presentation | React 19 / TypeScript / Vite 6 interface for executive KPIs, engines, benchmarks, governance, and docs. |
 
-The dashboard currently runs as a Vite/React client application, and SQL files are
-standalone examples. The proposed data pipeline and API are future work, not current
-runtime dependencies.
+## Proposed Data Flow
 
-## Numbered architecture workflow
+1. **Data Sources → Amazon S3 (Bronze)** — Raw order, traffic, and inventory data lands as Parquet files.
+2. **Amazon S3 (Bronze) → AWS Glue ETL** — ETL jobs cleanse, deduplicate, and mask identifiable attributes.
+3. **AWS Glue ETL → Amazon Redshift** — Curated data populates partitioned facts and SCD Type 2 dimensions.
+4. **Amazon Redshift → Amazon S3 (Gold)** — Aggregates and materialized views are refreshed for fast BI reads.
+5. **Medallion Warehouse → Amazon CloudWatch** — Emits operational metrics and 3-sigma anomaly alerts.
+6. **AWS IAM → Medallion Warehouse** — Governs tier-level data access across analysts, engineers, and architects.
+7. **AWS account → AWS CloudTrail** — Records AWS API/control-plane activity. This does not by itself audit SQL statements; Redshift audit logging would need separate configuration.
+8. **Medallion Warehouse → `incident_log`** — Logs `CRITICAL` anomalies when hourly revenue falls below `mean - 3 * stddev`.
+9. **SQL Engines → Medallion Warehouse** — Applies DDL, analytical views, and stored procedures from `sql/`.
+10. **Amazon S3 (Gold) → Olympus Dashboard** — Powers executive KPI cards, engine specs, and benchmarks.
 
-1. A user resolves the dashboard hostname through Route 53.
-2. CloudFront serves the static frontend from a private S3 origin.
-3. Cognito authenticates the user; the browser receives a short-lived access token.
-4. Authorized requests go through API Gateway and are validated before Lambda execution.
-5. Lambda reads dashboard aggregates from Redshift through the Redshift Data API; browser
-   code never receives warehouse credentials.
-6. Order, traffic, and warehouse extracts land in an S3 raw zone with encryption enabled.
-7. An S3 event or scheduled trigger starts Step Functions; Glue validates and transforms
-   data into Bronze, Silver, and Gold datasets in S3.
-8. Curated data is loaded to Redshift Serverless. CloudWatch observes the API and data
-   workflow; IAM, KMS, and VPC policies enforce access boundaries throughout.
+## Role-Based Access Control (RBAC)
 
-## Data-layer mapping
-
-| Medallion layer | Proposed AWS location | Example contents |
+| Role | Tier Access | Scope |
 | --- | --- | --- |
-| Bronze | S3 `raw/` prefix | Original order, web-event, and warehouse exports. |
-| Silver | S3 `silver/` prefix | Validated, deduplicated, normalized records. |
-| Gold | S3 `gold/` prefix and Redshift | Business-ready facts, dimensions, and aggregates. |
+| **Business Analyst** | Gold Layer Only | Read-only access to pre-aggregated dashboards and validated KPIs. |
+| **Data Engineer** | All Tiers | Pipeline orchestration, ETL modifications, and schema migrations. |
+| **Systems Architect** | Core Admin | Global administration, security auditing, and warehouse scaling. |
 
-Partition by commonly filtered dimensions such as ingestion date and region. Apply
-retention and lifecycle rules to raw data based on business and regulatory requirements.
+## Partitioning & Optimization
 
-## Deployment workflow
+- `fact_sales` partitioned by `RANGE (transaction_date, region)` for partition pruning (65% scan reduction).
+- `fact_inventory_logs` partitioned by `RANGE (snapshot_date)`.
+- Targeted B-tree indexes on `transaction_date`, `product_key`, and `(product_key, snapshot_date)`.
+- Pre-aggregated Gold layer views reducing executive dashboard latency from **18s → 400ms**.
+- Columnar compression (Snappy/Zstd) and predicate pushdown reducing query memory footprint.
 
-The current repository supports frontend build and local preview, but has no AWS
-deployment automation. A production workflow should be implemented as follows:
-
-```mermaid
-flowchart LR
-  A[Pull request] --> B[CI: npm ci]
-  B --> C[Lint and tests]
-  C --> D[Build static frontend]
-  D --> E[Review and approve]
-  E --> F[CloudFormation deploy]
-  F --> G[Upload dist to private S3]
-  G --> H[Invalidate CloudFront]
-  H --> I[Smoke checks and CloudWatch alarms]
-  F --> J[Deploy API and data workflow]
-  J --> I
-```
-
-1. Run lint, tests, and `npm run build` in CI.
-2. Deploy or update infrastructure using reviewed CloudFormation templates.
-3. Publish `dist/` to a private S3 bucket and invalidate CloudFront paths.
-4. Deploy API Lambda functions and Step Functions/Glue definitions after the frontend
-   contract and SQL integration are implemented.
-5. Run smoke checks against the deployed URL and API; monitor CloudWatch alarms.
-6. Roll back by restoring the prior frontend artifact and infrastructure version.
-
-Example frontend publish commands, after the bucket and distribution exist:
+## Execution Order
 
 ```bash
-npm ci
-npm run build
-aws s3 sync dist/ "s3://${OLYMPUS_WEB_BUCKET}/" --delete
-aws cloudfront create-invalidation \
-  --distribution-id "${OLYMPUS_CLOUDFRONT_DISTRIBUTION_ID}" \
-  --paths "/*"
+psql "$DATABASE_URL" -f sql/architecture.sql
+psql "$DATABASE_URL" -f sql/forecasting_engine.sql
+psql "$DATABASE_URL" -f sql/attribution_engine.sql
+psql "$DATABASE_URL" -f sql/anomaly_detection.sql
 ```
-
-Use a CI role with narrowly scoped permissions rather than long-lived access keys.
-
-## Security and operations
-
-- Keep the S3 website origin private; use CloudFront Origin Access Control.
-- Require HTTPS and validate Cognito tokens at the API boundary.
-- Use a separate least-privilege IAM role for each Lambda and deployment workflow.
-- Encrypt S3 and Redshift data at rest with KMS; use TLS in transit.
-- Keep Redshift private in a VPC and grant access only to approved compute roles.
-- Avoid placing API keys or database credentials in Vite environment variables; frontend
-  build-time variables can be exposed to users.
-- Centralize logs and alarms in CloudWatch; redact personal data and secrets.
-- Add data-quality checks, retries, dead-letter handling, and idempotent loads to the
-  Step Functions workflow before production use.
