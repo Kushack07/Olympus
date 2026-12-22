@@ -123,7 +123,7 @@ Olympus/
 ## Local Setup
 
 ```bash
-git clone https://github.com/luvhac7/Olympus.git
+git clone https://github.com/Kushack07/Olympus.git
 cd Olympus
 npm install
 npm run dev
@@ -140,6 +140,13 @@ npm run preview   # Preview production build locally
 npm run lint      # Type-check with tsc --noEmit
 npm run clean     # Remove dist/
 ```
+
+## Environment Variables
+
+The repository includes `.env.example` placeholders for possible AI and service
+integrations, but the current dashboard does not read them. No API keys or AWS
+credentials are needed to run the frontend locally. Do not add real credentials to the
+repository or expose server-side secrets in a Vite client bundle.
 
 ## Running the SQL Engines
 
