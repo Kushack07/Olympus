@@ -76,7 +76,7 @@ PostgreSQL-oriented dialect and not verified for Amazon Redshift:
 | Security & Governance | Proposed IAM RBAC and CloudTrail; not configured |
 | Monitoring | SQL `incident_log` example; no CloudWatch alerts are configured |
 
-## Benchmarks & Impact
+## Reported Benchmarks & Impact (Unverified)
 
 The figures below are illustrative claims from project materials. This repository does
 not include benchmark scripts, datasets, experiment methodology, or production evidence
@@ -98,6 +98,7 @@ to reproduce or independently verify them.
 Olympus/
 ├── docs/
 │   ├── AMAZON_6_PAGER.md           # Executive summary & business case
+│   ├── README.template.md          # Reusable product README template
 │   ├── aws-architecture.md         # Detailed AWS architecture documentation
 │   └── images/
 │       ├── aws-architecture.svg    # Vector AWS architecture diagram
@@ -166,3 +167,4 @@ SELECT * FROM incident_log ORDER BY detected_at DESC;
 
 - [Executive 6-Pager](docs/AMAZON_6_PAGER.md) — Business problem, ROI metrics, and rollout strategy.
 - [AWS Architecture Reference](docs/aws-architecture.md) — Service roles, governance model, and data flow.
+- [Reusable README Template](docs/README.template.md) — Starting point for documenting related projects.
